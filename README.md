@@ -1,48 +1,65 @@
-# Sleep Lab Dashboard (Persona D: Jonas, 52)
+# SRH Sleep Lab — Data Analytics & Dashboard
 
-> **Synthetic Data Notice:** All sensor and sleep datasets in this project are **synthetic data** generated for coursework analysis and demonstration purposes. They do not represent clinical medical records or real-world diagnoses.
+A data analytics and visualization project for the **SRH Sleep Lab** (`WEBDEV210K_BE26WE`, Winter Semester 2026/27). The project cleans non-contact sleep sensor data, aligns observations on a unified time axis, computes sleep metrics and a transparent sleep-quality score, and presents findings through an interactive Streamlit dashboard.
 
-## Project Overview
+> **Note:** This project explores sensor data patterns and sleep-related behavioral indicators; it is **not** a medical diagnostic tool. Where practice or synthetic datasets are used, results are intended for analytical and demonstration purposes.
 
-This repository contains the data cleaning pipeline, heuristic sleep-quality scoring module, and interactive Streamlit dashboard for exploring one week of synthetic sleep-lab recordings for **Jonas** (age 52, school teacher, usual bedtime ~22:45 across Mon 30 Nov – Sun 06 Dec).
+---
 
-## Repository Structure
+## Project Structure
 
 ```text
-.
-├── app.py              # Interactive Streamlit dashboard
-├── sleep_data.py       # Data loading, cleaning, sleep-state proxy, and scoring logic
-├── requirements.txt    # Python dependencies
-├── persona_card.md     # Persona context, schedule, and assignment rules
-├── README.md           # Project documentation and limitations
-└── data/
-    ├── sleep_night_1.csv
-    ├── sleep_night_2.csv
-    ├── sleep_night_3.csv
-    ├── sleep_night_4.csv
-    ├── sleep_night_5.csv
-    ├── sleep_night_6.csv
-    └── sleep_night_7.csv
+sleeplab-team/
+├── data/
+│   ├── raw/          # 7 raw night files: sleep_night_1.csv to sleep_night_7.csv
+│   ├── clean/        # Cleaned night datasets and cleaning logs
+│   └── processed/    # Resampled / aligned epochs and summary feature tables
+├── notebooks/        # Exploration and development notebooks (Sessions 3 to 6)
+├── pipeline.py       # Main data cleaning, resampling/alignment, and feature pipeline
+├── score.py          # Sleep-quality scoring rules and per-night score calculation
+├── app.py            # Interactive Streamlit dashboard
+├── requirements.txt  # Python dependencies
+└── README.md         # Project documentation
 
 ```
 
-## Setup & How to Run
-Install dependencies:
+## Setup & Usage
+Install dependencies
 
 ## Bash
 pip install -r requirements.txt
-Launch the dashboard from the repository root:
 
-## Bash
+1.Prepare the data
+Place sleep_night_1.csv through sleep_night_7.csv inside data/raw/.
+
+1.Run the data pipeline & scoring
+Bash
+python pipeline.py
+python score.py
+
+1.Launch the dashboard
+Bash
 streamlit run app.py
-(You can also run python sleep_data.py to inspect summary tables and cleaning logs in the terminal.)
 
-## Methodology & Cleaning Summary
-Cleaning (sleep_data.py): Converts comma decimals in heart_rate (e.g., 59,1 -> 59.1), removes duplicates, marks multi-minute all-zero runs (>= 5 minutes across HR, breathing, and motion) and physiologically out-of-range readings as missing (NaN), cleans sensor error codes/spikes in temperature (-127 / 85 or outside 5–40 °C) and sound (> 100 dB), interpolates short gaps (<= 3 min for temperature, <= 2 min for sound), and computes 5-minute rolling medians for heart and breathing rates.
+## Methodology Overview
+Data Cleaning & Logging: Identifies missing values (NaN, kept missing rather than fabricated), formatting/type issues (such as decimal commas or text timestamps), and out-of-range/impossible sensor readings (set to NaN while preserving valid fields in the same row), recording rules and affected row counts in a cleaning log.
 
-## Sleep State & Scoring: Identifies sleep onset after 10 consecutive calm minutes (motion_level < 0.15), labels Wake / Light / Deep (proxy) without clinical EEG, and combines six heuristic components (efficiency, latency, restlessness, snoring, cardio, environment) with user-adjustable weights in the sidebar.
+Time Axis & Alignment: Converts timestamps to datetime, checks regular intervals/gaps/duplicates, aggregates data into fixed time windows (e.g., 5-minute boxes using appropriate summaries such as mean, max, or mode), and accounts for sensor sampling differences and clock offsets/tolerances when aligning sources.
 
-## Key Findings & Limitations
-Preliminary findings (from available nights 1–5; add nights 6–7 for the full week): Night 3 has the highest score (91.5) but includes a 60-minute all-zero sensor-off run (77 total missing minutes vs. 17 on Nights 1–2 and 4–5); Nights 4 and 5 show longer sleep onset latency (42 and 33 min vs. 13–16 min on Nights 1–3); Night 5 shows higher asleep heart rate (62.7 bpm) and a smaller HR dip (11.3%); Night 1 has a higher snoring share (19.1%).
+Behavioral Rules & Night Metrics: Detects movement bursts/events via threshold rules, distinguishes sleep vs. wake windows using rolling context, and summarizes metrics such as time in bed, sleep duration, sleep efficiency, movement events, asleep heart rate/breathing averages, and snoring share.
 
-## Limitations: Synthetic data from a single individual over one week; no clinical EEG or ground-truth event diary; heuristic thresholds and missing-data handling mean claims must be paired with charts, numbers, and uncertainty rather than treated as proven causes.
+Sleep-Quality Score: Combines key night metrics into a transparent, reproducible score for per-night and cross-night comparison.
+
+## Limitations & Honest Boundaries
+Correlation vs. Causation: Co-movement or correlation between variables (e.g., sound and snoring, or room temperature and humidity) does not prove causal effect.
+
+Rule & Threshold Sensitivity: Movement thresholds, wake-window rules, and score weights reflect explicit analytical choices rather than clinical ground truth; changing rules changes detected events and durations.
+
+Sensor & Data Limits: Missing blocks (e.g., signal dropouts), clock drift/offset, or synthetic/practice data limit how far conclusions can be generalized.
+
+## Team & Responsibilities
+YI CAO: Data cleaning and preparation; analysis of movement, breathing, heart rate, and room metrics.
+
+LIN ZHANG: Sleep-quality score methodology and computation; interactive Streamlit dashboard.
+
+YUNCHAO HU: Report, README.md (including limitations), and GitHub repository organization.
