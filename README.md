@@ -7,13 +7,11 @@ Seven nights of bedside-sensor data -> one 0-100 score per night -> Streamlit da
     data/raw/*.csv (1-minute)  --01_clean.py-->  data/clean/sleep_night_N_epochs.csv (5-minute boxes)
       --pipeline.py-->  data/processed/flags_night_N.csv + features_night_summary.csv
       --score.py-->  score per night  --app.py-->  dashboard
-    analysis.py (optional): correlations and figures, reuses the rules of pipeline.py
 
 ## Folders
 - data/raw/        original 1-minute night files (sleep_night_N.csv) - only needed for 01_clean.py
 - data/clean/      cleaned 5-minute epochs (input of pipeline.py)
 - data/processed/  output of pipeline.py
-- figures/         output of analysis.py
 - notebooks/       notebooks of Sessions 3-6
 
 ## Run
@@ -22,7 +20,6 @@ Seven nights of bedside-sensor data -> one 0-100 score per night -> Streamlit da
     python pipeline.py
     python score.py           # prints the 7 scores
     streamlit run app.py
-    python analysis.py        # optional
 
 ## Method
 - moving box: motion_level > 0.2; awake box: at least 2 of 3 neighbouring boxes moving
